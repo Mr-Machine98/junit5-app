@@ -1,8 +1,11 @@
 package org.juank.junit5.models;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import org.juank.junit5.exceptions.DineroInsuficienteException;
 import org.junit.jupiter.api.Test;
 
 class CuentaTest {
@@ -36,5 +39,99 @@ class CuentaTest {
 	    // Verifica que el saldo sea mayor que 0 (positivo)
 	    assertTrue(real.doubleValue() > 0);
 	}
+	
+	
+	@Test
+	void testReferenciaCuenta() {
+	    // Verifica que dos cuentas con los mismos valores sean consideradas iguales
+	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
+	    Cuenta cuenta2 = new Cuenta("Juank", new BigDecimal(100.123));
+
+	    assertEquals(cuenta1, cuenta2); // Se espera que ambas cuentas sean iguales (equals implementado correctamente)
+	}
+
+	@Test
+	void testDebitoCuenta() {
+	    // Verifica que el débito reduzca correctamente el saldo
+	    Cuenta cuenta = new Cuenta("Juank", new BigDecimal(100.123));
+	    cuenta.debito(new BigDecimal(10));
+
+	    BigDecimal expected = new BigDecimal(90.123);
+	    BigDecimal real = cuenta.getSaldo();
+
+	    assertNotNull(real); // El saldo no debe ser null después de la operación
+	    assertEquals(expected, real); // El saldo debe ser el esperado luego del débito
+	    assertEquals(expected, cuenta.getSaldo()); // Se valida nuevamente que el saldo en la cuenta sea correcto
+	}
+
+	@Test
+	void testCreditoCuenta() {
+	    // Verifica que el crédito aumente correctamente el saldo
+	    Cuenta cuenta = new Cuenta("Juank", new BigDecimal(100.123));
+	    cuenta.credito(new BigDecimal(10));
+
+	    BigDecimal expected = new BigDecimal(110.123);
+	    BigDecimal real = cuenta.getSaldo();
+
+	    assertNotNull(real); // El saldo no debe ser null después del crédito
+	    assertEquals(expected, real); // El saldo debe reflejar el incremento correcto
+	    assertEquals(expected, cuenta.getSaldo()); // Se valida nuevamente el saldo directamente desde la cuenta
+	}
+
+	@Test
+	void dieneroInsuficienteExceptionCuenta() {
+	    // Verifica que se lance una excepción cuando no hay saldo suficiente
+	    Cuenta cuenta = new Cuenta("Juank", new BigDecimal(100.123));
+
+	    Exception e = assertThrows(DineroInsuficienteException.class, () -> {
+	        cuenta.debito(new BigDecimal(150));
+	    });
+
+	    String expected = "Dinero insuficiente";
+	    String real = e.getMessage();
+
+	    assertEquals(expected, real); // El mensaje de la excepción debe coincidir con el esperado
+	}
+
+	@Test
+	void testTransferirDineroEntreCuentas() {
+	    // Verifica la transferencia de dinero entre dos cuentas
+	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
+	    Cuenta cuenta2 = new Cuenta("Andres", new BigDecimal(200.123));
+
+	    Banco banco = new Banco();
+	    banco.setNombre("Banco de Juank");
+	    banco.transferir(cuenta1, cuenta2, new BigDecimal(50));
+
+	    assertEquals(new BigDecimal(250.123), cuenta2.getSaldo()); 
+	    // La cuenta destino debe aumentar correctamente su saldo
+
+	    assertEquals("50.123", cuenta1.getSaldo().setScale(3, RoundingMode.HALF_UP).toPlainString()); 
+	    // La cuenta origen debe disminuir correctamente (controlando decimales)
+	}
+
+	@Test
+	void testRelacionBancoCuentas() {
+	    // Verifica la relación entre el banco y sus cuentas
+	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
+	    Cuenta cuenta2 = new Cuenta("Andres", new BigDecimal(200.123));
+
+	    Banco banco = new Banco();
+	    banco.setNombre("Banco de Juank");
+	    banco.addCuenta(cuenta1);
+	    banco.addCuenta(cuenta2);
+
+	    assertEquals(2, banco.getCuentas().size()); 
+	    // El banco debe tener exactamente 2 cuentas asociadas
+
+	    assertEquals("Banco de Juank", cuenta1.getBanco().getNombre()); 
+	    // La cuenta debe tener referencia al banco correcto
+
+	    assertEquals("Juank", banco.getCuentas().stream().filter(c -> 
+	        c.getPersona().equals("Juank")).findFirst().get().getPersona()
+	    );
+	    // Se valida que exista una cuenta con el nombre "Juank" dentro del banco
+	}
+	
 	
 }
