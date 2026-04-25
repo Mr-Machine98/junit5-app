@@ -133,5 +133,25 @@ class CuentaTest {
 	    // Se valida que exista una cuenta con el nombre "Juank" dentro del banco
 	}
 	
+	@Test
+	void testRelacionBancoCuentasAssertAll() {
+	    // Verifica la relación entre el banco y sus cuentas
+	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
+	    Cuenta cuenta2 = new Cuenta("Andres", new BigDecimal(200.123));
+
+	    Banco banco = new Banco();
+	    banco.setNombre("Banco de Juank");
+	    banco.addCuenta(cuenta1);
+	    banco.addCuenta(cuenta2);
+	    
+	    // los hacemos fallar para ver como trabaja el assertEquals
+	    assertAll(
+	        () -> assertEquals(3, banco.getCuentas().size()),// El banco debe tener exactamente 2 cuentas asociadas
+	        () -> assertEquals("Banco de Juank", cuenta1.getBanco().getNombre()),// La cuenta debe tener referencia al banco correcto
+	        () -> assertEquals("Juank2", banco.getCuentas().stream().filter(c -> // Se valida que exista una cuenta con el nombre "Juank" dentro del banco
+	            c.getPersona().equals("Juank")).findFirst().get().getPersona())
+	    );
+	}
+	
 	
 }
