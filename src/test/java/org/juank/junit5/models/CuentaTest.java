@@ -18,8 +18,8 @@ class CuentaTest {
 		String expected = "Juank";
 		String real = cuenta.getPersona();
 		
-		assertEquals(expected, real);
-		assertTrue(real.equals("Juank"));
+		assertEquals(expected, real, () -> "El nombre de la cuenta no es el esperado"); // Verifica que el nombre obtenido sea exactamente igual al esperado
+		assertTrue(real.equals("Juank"), () ->  "El nombre de la cuenta debe ser 'Juank'"); // Verifica que el nombre sea exactamente "Juank"
 	}
 	
 	
@@ -146,10 +146,10 @@ class CuentaTest {
 	    
 	    // los hacemos fallar para ver como trabaja el assertEquals
 	    assertAll(
-	        () -> assertEquals(3, banco.getCuentas().size()),// El banco debe tener exactamente 2 cuentas asociadas
-	        () -> assertEquals("Banco de Juank", cuenta1.getBanco().getNombre()),// La cuenta debe tener referencia al banco correcto
+	        () -> assertEquals(3, banco.getCuentas().size(), () -> "El banco debe tener exactamente 2 cuentas asociadas"),// El banco debe tener exactamente 2 cuentas asociadas
+	        () -> assertEquals("Banco de Juank", cuenta1.getBanco().getNombre(), () -> "La cuenta debe tener referencia al banco correcto"),// La cuenta debe tener referencia al banco correcto
 	        () -> assertEquals("Juank2", banco.getCuentas().stream().filter(c -> // Se valida que exista una cuenta con el nombre "Juank" dentro del banco
-	            c.getPersona().equals("Juank")).findFirst().get().getPersona())
+	            c.getPersona().equals("Juank")).findFirst().get().getPersona(), () -> "Debe existir una cuenta con el nombre 'Juank' dentro del banco")
 	    );
 	}
 	
