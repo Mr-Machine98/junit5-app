@@ -62,4 +62,12 @@ public class Cuenta {
 		return persona.equals(cuenta.persona) && saldo.equals(cuenta.saldo);
 	}
 	
+	@Override
+	public String toString() {
+		return "Cuenta{" +
+				"persona='" + persona + '\'' +
+				", saldo=" + saldo +
+				'}';
+	}
+	
 }
