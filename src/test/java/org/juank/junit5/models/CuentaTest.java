@@ -6,11 +6,14 @@ import java.math.RoundingMode;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.juank.junit5.exceptions.DineroInsuficienteException;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class CuentaTest {
 
 	@Test
+	@DisplayName("Probando el nombre de la cuenta")
 	void testNombreCuenta() {
 		Cuenta cuenta = new Cuenta("Juank", new BigDecimal(100.123));
 		//cuenta.setPersona("Juank");
@@ -24,6 +27,7 @@ class CuentaTest {
 	
 	
 	@Test
+	@DisplayName("Probando el saldo de la cuenta")
 	void testSaldoCuenta() {
 		Cuenta cuenta = new Cuenta("Juank", new BigDecimal(100.123));
 		
@@ -42,6 +46,7 @@ class CuentaTest {
 	
 	
 	@Test
+	@DisplayName("Probando la referencia de la cuenta")
 	void testReferenciaCuenta() {
 	    // Verifica que dos cuentas con los mismos valores sean consideradas iguales
 	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
@@ -51,6 +56,7 @@ class CuentaTest {
 	}
 
 	@Test
+	@DisplayName("Probando el débito de la cuenta")
 	void testDebitoCuenta() {
 	    // Verifica que el débito reduzca correctamente el saldo
 	    Cuenta cuenta = new Cuenta("Juank", new BigDecimal(100.123));
@@ -65,6 +71,7 @@ class CuentaTest {
 	}
 
 	@Test
+	@DisplayName("Probando el crédito de la cuenta")
 	void testCreditoCuenta() {
 	    // Verifica que el crédito aumente correctamente el saldo
 	    Cuenta cuenta = new Cuenta("Juank", new BigDecimal(100.123));
@@ -79,6 +86,7 @@ class CuentaTest {
 	}
 
 	@Test
+	@DisplayName("Probando débito con saldo insuficiente")
 	void dieneroInsuficienteExceptionCuenta() {
 	    // Verifica que se lance una excepción cuando no hay saldo suficiente
 	    Cuenta cuenta = new Cuenta("Juank", new BigDecimal(100.123));
@@ -94,6 +102,7 @@ class CuentaTest {
 	}
 
 	@Test
+	@DisplayName("Probando transferencia de dinero entre cuentas")
 	void testTransferirDineroEntreCuentas() {
 	    // Verifica la transferencia de dinero entre dos cuentas
 	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
@@ -111,6 +120,7 @@ class CuentaTest {
 	}
 
 	@Test
+	@DisplayName("Probando la relación entre banco y cuentas")
 	void testRelacionBancoCuentas() {
 	    // Verifica la relación entre el banco y sus cuentas
 	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
@@ -134,6 +144,7 @@ class CuentaTest {
 	}
 	
 	@Test
+	@DisplayName("Probando la relación entre banco y cuentas con assertAll")
 	void testRelacionBancoCuentasAssertAll() {
 	    // Verifica la relación entre el banco y sus cuentas
 	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
@@ -151,6 +162,14 @@ class CuentaTest {
 	        () -> assertEquals("Juank2", banco.getCuentas().stream().filter(c -> // Se valida que exista una cuenta con el nombre "Juank" dentro del banco
 	            c.getPersona().equals("Juank")).findFirst().get().getPersona(), () -> "Debe existir una cuenta con el nombre 'Juank' dentro del banco")
 	    );
+	}
+	
+	@Test
+	@Disabled
+	@DisplayName("Probando el uso de @Disabled para deshabilitar esta prueba")
+	void testUsoDisabled() {
+	    Cuenta cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
+	    fail("Hemos fallado esta prueba a propósito para ver el uso de @Disabled");
 	}
 	
 	
