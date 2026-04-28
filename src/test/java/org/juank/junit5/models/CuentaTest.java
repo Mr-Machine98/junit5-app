@@ -13,6 +13,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.EnabledOnJre;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.JRE;
+import org.junit.jupiter.api.condition.OS;
 
 class CuentaTest {
 	
@@ -180,6 +188,94 @@ class CuentaTest {
 	@DisplayName("Probando el uso de @Disabled para deshabilitar esta prueba")
 	void testUsoDisabled() {
 	    fail("Hemos fallado esta prueba a propósito para ver el uso de @Disabled");
+	}
+	
+	@Test
+	@EnabledOnOs(OS.WINDOWS)
+	@DisplayName("Probando el uso de @EnabledOnOs para ejecutar esta prueba solo en Windows")
+	void testUsoEnabledOnOs() {
+	    // Esta prueba solo se ejecutará en sistemas operativos Windows
+	    assertTrue(System.getProperty("os.name").toLowerCase().contains("win"), () -> "Esta prueba solo se ejecuta en Windows");
+	}
+	
+	@Test
+	@EnabledOnOs({OS.LINUX, OS.MAC})
+	@DisplayName("Probando el uso de @EnabledOnOs para ejecutar esta prueba solo en Linux y Mac")
+	void testUsoEnabledOnOsLinuxMac() {
+	    // Esta prueba solo se ejecutará en sistemas operativos Linux y Mac
+	    String osName = System.getProperty("os.name").toLowerCase();
+	    assertTrue(osName.contains("nix") || osName.contains("nux") || osName.contains("mac"), () -> "Esta prueba solo se ejecuta en Linux y Mac");
+	}
+	
+	@Test
+	@DisabledOnOs(OS.WINDOWS)
+	@DisplayName("Probando el uso de @DisabledOnOs para deshabilitar esta prueba en Windows")
+	void testUsoDisabledOnOs() {
+	    // Esta prueba se deshabilitará en sistemas operativos Windows
+	    assertFalse(System.getProperty("os.name").toLowerCase().contains("win"), () -> "Esta prueba está deshabilitada en Windows");
+	}
+	
+	@Test
+	@EnabledOnJre(JRE.JAVA_8)
+	@DisplayName("Probando el uso de @EnabledOnJre para ejecutar esta prueba solo en Java 8")
+	void testUsoEnabledOnJre() {
+	    // Esta prueba solo se ejecutará en Java 8
+	    assertTrue(System.getProperty("java.version").startsWith("1.8"), () -> "Esta prueba solo se ejecuta en Java 8");
+	}
+	
+	@Test
+	@EnabledOnJre(JRE.JAVA_17)
+	@DisplayName("Probando el uso de @EnabledOnJre para ejecutar esta prueba solo en Java 17")
+	void testUsoEnabledOnJreJava21() {
+	    // Esta prueba solo se ejecutará en Java 17
+	    assertTrue(System.getProperty("java.version").startsWith("17"), () -> "Esta prueba solo se ejecuta en Java 17");
+	}
+	
+	@Test
+	void imprimirVerficarSystemProperties() {
+		// Imprime las propiedades del sistema para verificar el entorno de ejecución
+	    System.out.println(">>> Propiedades del sistema <<<");
+	    System.getProperties().forEach((key, value) -> {
+	        System.out.println(key + ": " + value);
+	    });
+	    String OS = System.getProperty("os.name").toUpperCase();
+	    // Verifica que el sistema operativo sea Windows 11 (esto es solo un ejemplo, ajusta según tu entorno)
+	    assertTrue(OS.equals("WINDOWS 11"), () -> "El sistema operativo debe ser Windows 11");
+	}
+	
+	@Test
+	@EnabledIfSystemProperty(named = "java.version", matches = ".*17.*")
+	@DisplayName("Probando el uso de @EnabledIfSystemProperty para ejecutar esta prueba solo si la versión de Java es 17")
+	void testUsoEnabledIfSystemProperty() {
+	    // Esta prueba solo se ejecutará si la versión de Java es 17
+	    assertTrue(System.getProperty("java.version").startsWith("17"), () -> "Esta prueba solo se ejecuta si la versión de Java es 17");
+	}
+	
+	@Test
+	@DisabledIfSystemProperty(named = "os.arch", matches = ".*32.*")
+	@DisplayName("Probando el uso de @DisabledIfSystemProperty para deshabilitar esta prueba en sistemas con arquitectura de 32 bits")
+	void testUsoDisabledIfSystemProperty() {
+	    // Esta prueba se deshabilitará en sistemas con arquitectura de 32 bits
+	    String arch = System.getProperty("os.arch");
+	    assertFalse(arch.contains("32"), () -> "Esta prueba está deshabilitada en sistemas con arquitectura de 32 bits");
+	}
+	
+	@Test
+	@EnabledIfSystemProperty(named = "os.arch", matches = ".*32.*")
+	@DisplayName("Probando el uso de @EnabledIfSystemProperty para ejecutar esta prueba solo en sistemas con arquitectura de 32 bits")
+	void testUsoEnabledIfSystemPropertyArquitectura32() {
+	    // Esta prueba solo se ejecutará en sistemas con arquitectura de 32 bits
+	    String arch = System.getProperty("os.arch");
+	    assertTrue(arch.contains("32"), () -> "Esta prueba solo se ejecuta en sistemas con arquitectura de 32 bits");
+	}
+	
+	@Test
+	@EnabledIfEnvironmentVariable(named = "NUMBER_OF_PROCESSORS", matches = ".*12.*")
+	@DisplayName("Probando el uso de @EnabledEnvironmentVariable para ejecutar esta prueba solo si la variable de entorno NUMBER_OF_PROCESSORS es 12")
+	void testUsoEnabledEnvironmentVariable() {
+	    // Esta prueba solo se ejecutará si la variable de entorno NUMBER_OF_PROCESSORS es 12
+	    String processors = System.getenv("NUMBER_OF_PROCESSORS");
+	    assertTrue(processors.contains("12"), () -> "Esta prueba solo se ejecuta si NUMBER_OF_PROCESSORS es 12");
 	}
 	
 	
