@@ -13,6 +13,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.condition.DisabledOnOs;
@@ -29,7 +31,7 @@ class CuentaTest {
 	
 	Cuenta cuenta2;
 	
-	Boolean esDev = false;
+	static Boolean esDev = false;
 	
 	@BeforeAll
 	static void init() {
@@ -53,98 +55,22 @@ class CuentaTest {
 		System.out.println(">>> Finalizando los tests <<<");	
 	}
 	
-	@Test
-	@DisplayName("Probando el nombre de la cuenta")
-	void testNombreCuenta() {		
-		String expected = "Juank";
-		String real = cuenta1.getPersona();
-		
-		assertEquals(expected, real, () -> "El nombre de la cuenta no es el esperado"); // Verifica que el nombre obtenido sea exactamente igual al esperado
-		assertTrue(real.equals("Juank"), () ->  "El nombre de la cuenta debe ser 'Juank'"); // Verifica que el nombre sea exactamente "Juank"
+	@RepeatedTest(value = 5, name = "Repetición {currentRepetition} de {totalRepetitions}")
+	@DisplayName("Probando la repetición de este test 5 veces")
+	void testRepetido() {
+		int numero = (int) (Math.random() * 10) + 1;
+		if (numero <= 6) {
+			assertTrue(true); // La prueba pasa si el número es 6 o menor
+		} else {
+			fail("Número generado es mayor que 6: " + numero); // La prueba falla si el número es mayor que 6
+		}
 	}
 	
-	
 	@Test
-	@DisplayName("Probando el saldo de la cuenta")
-	void testSaldoCuenta() {		
-		BigDecimal expected = new BigDecimal(100.123);
-		BigDecimal real = cuenta1.getSaldo();
-		
-		// Verifica que el saldo obtenido sea exactamente igual al saldo esperado
-	    assertEquals(expected, real);
-	    
-	    // Verifica que el saldo NO sea negativo (es decir, no menor que 0)
-	    assertFalse(real.doubleValue() < 0);
-	    
-	    // Verifica que el saldo sea mayor que 0 (positivo)
-	    assertTrue(real.doubleValue() > 0);
-	}
-	
-	
-	@Test
-	@DisplayName("Probando la referencia de la cuenta")
-	void testReferenciaCuenta() {
-	    // Verifica que dos cuentas con los mismos valores sean consideradas iguales
-	    assertEquals(cuenta1, cuenta1); // Se espera que ambas cuentas sean iguales (equals implementado correctamente)
-	}
-
-	@Test
-	@DisplayName("Probando el débito de la cuenta")
-	void testDebitoCuenta() {
-	    // Verifica que el débito reduzca correctamente el saldo
-	    cuenta1.debito(new BigDecimal(10));
-
-	    BigDecimal expected = new BigDecimal(90.123);
-	    BigDecimal real = cuenta1.getSaldo();
-
-	    assertNotNull(real); // El saldo no debe ser null después de la operación
-	    assertEquals(expected, real); // El saldo debe ser el esperado luego del débito
-	    assertEquals(expected, cuenta1.getSaldo()); // Se valida nuevamente que el saldo en la cuenta sea correcto
-	}
-
-	@Test
-	@DisplayName("Probando el crédito de la cuenta")
-	void testCreditoCuenta() {
-	    // Verifica que el crédito aumente correctamente el saldo
-	    cuenta1.credito(new BigDecimal(10));
-
-	    BigDecimal expected = new BigDecimal(110.123);
-	    BigDecimal real = cuenta1.getSaldo();
-
-	    assertNotNull(real); // El saldo no debe ser null después del crédito
-	    assertEquals(expected, real); // El saldo debe reflejar el incremento correcto
-	    assertEquals(expected, cuenta1.getSaldo()); // Se valida nuevamente el saldo directamente desde la cuenta
-	}
-
-	@Test
-	@DisplayName("Probando débito con saldo insuficiente")
-	void dieneroInsuficienteExceptionCuenta() {
-	    // Verifica que se lance una excepción cuando no hay saldo suficiente
-
-	    Exception e = assertThrows(DineroInsuficienteException.class, () -> {
-	        cuenta1.debito(new BigDecimal(150));
-	    });
-
-	    String expected = "Dinero insuficiente";
-	    String real = e.getMessage();
-
-	    assertEquals(expected, real); // El mensaje de la excepción debe coincidir con el esperado
-	}
-
-	@Test
-	@DisplayName("Probando transferencia de dinero entre cuentas")
-	void testTransferirDineroEntreCuentas() {
-	    // Verifica la transferencia de dinero entre dos cuentas
-
-	    Banco banco = new Banco();
-	    banco.setNombre("Banco de Juank");
-	    banco.transferir(cuenta1, cuenta2, new BigDecimal(50));
-
-	    assertEquals(new BigDecimal(250.123), cuenta2.getSaldo()); 
-	    // La cuenta destino debe aumentar correctamente su saldo
-
-	    assertEquals("50.123", cuenta1.getSaldo().setScale(3, RoundingMode.HALF_UP).toPlainString()); 
-	    // La cuenta origen debe disminuir correctamente (controlando decimales)
+	@Disabled
+	@DisplayName("Probando el uso de @Disabled para deshabilitar esta prueba")
+	void testUsoDisabled() {
+	    fail("Hemos fallado esta prueba a propósito para ver el uso de @Disabled");
 	}
 
 	@Test
@@ -186,146 +112,258 @@ class CuentaTest {
 	    );
 	}
 	
-	@Test
-	@Disabled
-	@DisplayName("Probando el uso de @Disabled para deshabilitar esta prueba")
-	void testUsoDisabled() {
-	    fail("Hemos fallado esta prueba a propósito para ver el uso de @Disabled");
-	}
 	
-	@Test
-	@EnabledOnOs(OS.WINDOWS)
-	@DisplayName("Probando el uso de @EnabledOnOs para ejecutar esta prueba solo en Windows")
-	void testUsoEnabledOnOs() {
-	    // Esta prueba solo se ejecutará en sistemas operativos Windows
-	    assertTrue(System.getProperty("os.name").toLowerCase().contains("win"), () -> "Esta prueba solo se ejecuta en Windows");
-	}
-	
-	@Test
-	@EnabledOnOs({OS.LINUX, OS.MAC})
-	@DisplayName("Probando el uso de @EnabledOnOs para ejecutar esta prueba solo en Linux y Mac")
-	void testUsoEnabledOnOsLinuxMac() {
-	    // Esta prueba solo se ejecutará en sistemas operativos Linux y Mac
-	    String osName = System.getProperty("os.name").toLowerCase();
-	    assertTrue(osName.contains("nix") || osName.contains("nux") || osName.contains("mac"), () -> "Esta prueba solo se ejecuta en Linux y Mac");
-	}
-	
-	@Test
-	@DisabledOnOs(OS.WINDOWS)
-	@DisplayName("Probando el uso de @DisabledOnOs para deshabilitar esta prueba en Windows")
-	void testUsoDisabledOnOs() {
-	    // Esta prueba se deshabilitará en sistemas operativos Windows
-	    assertFalse(System.getProperty("os.name").toLowerCase().contains("win"), () -> "Esta prueba está deshabilitada en Windows");
-	}
-	
-	@Test
-	@EnabledOnJre(JRE.JAVA_8)
-	@DisplayName("Probando el uso de @EnabledOnJre para ejecutar esta prueba solo en Java 8")
-	void testUsoEnabledOnJre() {
-	    // Esta prueba solo se ejecutará en Java 8
-	    assertTrue(System.getProperty("java.version").startsWith("1.8"), () -> "Esta prueba solo se ejecuta en Java 8");
-	}
-	
-	@Test
-	@EnabledOnJre(JRE.JAVA_17)
-	@DisplayName("Probando el uso de @EnabledOnJre para ejecutar esta prueba solo en Java 17")
-	void testUsoEnabledOnJreJava21() {
-	    // Esta prueba solo se ejecutará en Java 17
-	    assertTrue(System.getProperty("java.version").startsWith("17"), () -> "Esta prueba solo se ejecuta en Java 17");
-	}
-	
-	@Test
-	void imprimirVerficarSystemProperties() {
-		// Imprime las propiedades del sistema para verificar el entorno de ejecución
-	    System.out.println(">>> Propiedades del sistema <<<");
-	    System.getProperties().forEach((key, value) -> {
-	        System.out.println(key + ": " + value);
-	    });
-	    String OS = System.getProperty("os.name").toUpperCase();
-	    // Verifica que el sistema operativo sea Windows 11 (esto es solo un ejemplo, ajusta según tu entorno)
-	    assertTrue(OS.equals("WINDOWS 11"), () -> "El sistema operativo debe ser Windows 11");
-	}
-	
-	@Test
-	@EnabledIfSystemProperty(named = "java.version", matches = ".*17.*")
-	@DisplayName("Probando el uso de @EnabledIfSystemProperty para ejecutar esta prueba solo si la versión de Java es 17")
-	void testUsoEnabledIfSystemProperty() {
-	    // Esta prueba solo se ejecutará si la versión de Java es 17
-	    assertTrue(System.getProperty("java.version").startsWith("17"), () -> "Esta prueba solo se ejecuta si la versión de Java es 17");
-	}
-	
-	@Test
-	@DisabledIfSystemProperty(named = "os.arch", matches = ".*32.*")
-	@DisplayName("Probando el uso de @DisabledIfSystemProperty para deshabilitar esta prueba en sistemas con arquitectura de 32 bits")
-	void testUsoDisabledIfSystemProperty() {
-	    // Esta prueba se deshabilitará en sistemas con arquitectura de 32 bits
-	    String arch = System.getProperty("os.arch");
-	    assertFalse(arch.contains("32"), () -> "Esta prueba está deshabilitada en sistemas con arquitectura de 32 bits");
-	}
-	
-	@Test
-	@EnabledIfSystemProperty(named = "os.arch", matches = ".*32.*")
-	@DisplayName("Probando el uso de @EnabledIfSystemProperty para ejecutar esta prueba solo en sistemas con arquitectura de 32 bits")
-	void testUsoEnabledIfSystemPropertyArquitectura32() {
-	    // Esta prueba solo se ejecutará en sistemas con arquitectura de 32 bits
-	    String arch = System.getProperty("os.arch");
-	    assertTrue(arch.contains("32"), () -> "Esta prueba solo se ejecuta en sistemas con arquitectura de 32 bits");
-	}
-	
-	@Test
-	@EnabledIfEnvironmentVariable(named = "NUMBER_OF_PROCESSORS", matches = ".*12.*")
-	@DisplayName("Probando el uso de @EnabledEnvironmentVariable para ejecutar esta prueba solo si la variable de entorno NUMBER_OF_PROCESSORS es 12")
-	void testUsoEnabledEnvironmentVariable() {
-	    // Esta prueba solo se ejecutará si la variable de entorno NUMBER_OF_PROCESSORS es 12
-	    String processors = System.getenv("NUMBER_OF_PROCESSORS");
-	    assertTrue(processors.contains("12"), () -> "Esta prueba solo se ejecuta si NUMBER_OF_PROCESSORS es 12");
-	}
-	
-
-	
-	@Test
-	@DisplayName("Probando el saldo de la cuenta usando assumptions")
-	void testSaldoCuentaAssumptions() {
+	@Nested
+	@DisplayName(">>> Tests relacionados con el estado de la cuenta <<<")
+	class CuentaStatusTest {
+		@Test
+		@DisplayName("Probando el nombre de la cuenta")
+		void testNombreCuenta() {		
+			String expected = "Juank";
+			String real = cuenta1.getPersona();
+			
+			assertEquals(expected, real, () -> "El nombre de la cuenta no es el esperado"); // Verifica que el nombre obtenido sea exactamente igual al esperado
+			assertTrue(real.equals("Juank"), () ->  "El nombre de la cuenta debe ser 'Juank'"); // Verifica que el nombre sea exactamente "Juank"
+		}
 		
-		boolean esDev = this.esDev;// Simulamos que estamos en un entorno de desarrollo
 		
-		BigDecimal expected = new BigDecimal(100.123);
-		BigDecimal real = cuenta1.getSaldo();
-		
-		assumeTrue(esDev, () -> "El test se ejecuta solo en entorno de desarrollo"); // Solo se ejecutará si esDev es true
-		
-		// Verifica que el saldo obtenido sea exactamente igual al saldo esperado
-	    assertEquals(expected, real);
-	    
-	    // Verifica que el saldo NO sea negativo (es decir, no menor que 0)
-	    assertFalse(real.doubleValue() < 0);
-	    
-	    // Verifica que el saldo sea mayor que 0 (positivo)
-	    assertTrue(real.doubleValue() > 0);
-	}
-	
-	
-	@Test
-	@DisplayName("Probando el saldo de la cuenta usando assumptions para deshabilitar parte del código")
-	void testSaldoCuentaAssumptionsDeshabilitarParteCodigo() {
-		
-		boolean esDev = this.esDev;// Simulamos que estamos en un entorno de desarrollo
-		
-		BigDecimal expected = new BigDecimal(65);
-		BigDecimal real = cuenta1.getSaldo();
-		
-		assumingThat(esDev, () -> {
+		@Test
+		@DisplayName("Probando el saldo de la cuenta")
+		void testSaldoCuenta() {		
+			BigDecimal expected = new BigDecimal(100.123);
+			BigDecimal real = cuenta1.getSaldo();
+			
 			// Verifica que el saldo obtenido sea exactamente igual al saldo esperado
 		    assertEquals(expected, real);
-		});
+		    
+		    // Verifica que el saldo NO sea negativo (es decir, no menor que 0)
+		    assertFalse(real.doubleValue() < 0);
+		    
+		    // Verifica que el saldo sea mayor que 0 (positivo)
+		    assertTrue(real.doubleValue() > 0);
+		}
 		
-		// Verifica que el saldo NO sea negativo (es decir, no menor que 0)
-	    assertFalse(real.doubleValue() < 0);
-	    // Verifica que el saldo sea mayor que 0 (positivo)
-	    assertTrue(real.doubleValue() > 0);
 		
-		
+		@Test
+		@DisplayName("Probando la referencia de la cuenta")
+		void testReferenciaCuenta() {
+		    // Verifica que dos cuentas con los mismos valores sean consideradas iguales
+		    assertEquals(cuenta1, cuenta1); // Se espera que ambas cuentas sean iguales (equals implementado correctamente)
+		}
+
 	}
 	
+	@Nested
+	@DisplayName(">>> Tests relacionados con las transacciones de la cuenta <<<")
+	class CuentaTransaccionesTest {
+		@Test
+		@DisplayName("Probando el débito de la cuenta")
+		void testDebitoCuenta() {
+		    // Verifica que el débito reduzca correctamente el saldo
+		    cuenta1.debito(new BigDecimal(10));
+
+		    BigDecimal expected = new BigDecimal(90.123);
+		    BigDecimal real = cuenta1.getSaldo();
+
+		    assertNotNull(real); // El saldo no debe ser null después de la operación
+		    assertEquals(expected, real); // El saldo debe ser el esperado luego del débito
+		    assertEquals(expected, cuenta1.getSaldo()); // Se valida nuevamente que el saldo en la cuenta sea correcto
+		}
+
+		@Test
+		@DisplayName("Probando el crédito de la cuenta")
+		void testCreditoCuenta() {
+		    // Verifica que el crédito aumente correctamente el saldo
+		    cuenta1.credito(new BigDecimal(10));
+
+		    BigDecimal expected = new BigDecimal(110.123);
+		    BigDecimal real = cuenta1.getSaldo();
+
+		    assertNotNull(real); // El saldo no debe ser null después del crédito
+		    assertEquals(expected, real); // El saldo debe reflejar el incremento correcto
+		    assertEquals(expected, cuenta1.getSaldo()); // Se valida nuevamente el saldo directamente desde la cuenta
+		}
+
+		@Test
+		@DisplayName("Probando débito con saldo insuficiente")
+		void dieneroInsuficienteExceptionCuenta() {
+		    // Verifica que se lance una excepción cuando no hay saldo suficiente
+
+		    Exception e = assertThrows(DineroInsuficienteException.class, () -> {
+		        cuenta1.debito(new BigDecimal(150));
+		    });
+
+		    String expected = "Dinero insuficiente";
+		    String real = e.getMessage();
+
+		    assertEquals(expected, real); // El mensaje de la excepción debe coincidir con el esperado
+		}
+
+		@Test
+		@DisplayName("Probando transferencia de dinero entre cuentas")
+		void testTransferirDineroEntreCuentas() {
+		    // Verifica la transferencia de dinero entre dos cuentas
+
+		    Banco banco = new Banco();
+		    banco.setNombre("Banco de Juank");
+		    banco.transferir(cuenta1, cuenta2, new BigDecimal(50));
+
+		    assertEquals(new BigDecimal(250.123), cuenta2.getSaldo()); 
+		    // La cuenta destino debe aumentar correctamente su saldo
+
+		    assertEquals("50.123", cuenta1.getSaldo().setScale(3, RoundingMode.HALF_UP).toPlainString()); 
+		    // La cuenta origen debe disminuir correctamente (controlando decimales)
+		}
+
+	}
+	
+	@Nested
+	@DisplayName(">>> Tests relacionados con el sistema operativo <<<")
+	class SistemaOperativoTest {
+		@Test
+		@EnabledOnOs(OS.WINDOWS)
+		@DisplayName("Probando el uso de @EnabledOnOs para ejecutar esta prueba solo en Windows")
+		void testUsoEnabledOnOs() {
+		    // Esta prueba solo se ejecutará en sistemas operativos Windows
+		    assertTrue(System.getProperty("os.name").toLowerCase().contains("win"), () -> "Esta prueba solo se ejecuta en Windows");
+		}
+		@Test
+		@EnabledOnOs({OS.LINUX, OS.MAC})
+		@DisplayName("Probando el uso de @EnabledOnOs para ejecutar esta prueba solo en Linux y Mac")
+		void testUsoEnabledOnOsLinuxMac() {
+		    // Esta prueba solo se ejecutará en sistemas operativos Linux y Mac
+		    String osName = System.getProperty("os.name").toLowerCase();
+		    assertTrue(osName.contains("nix") || osName.contains("nux") || osName.contains("mac"), () -> "Esta prueba solo se ejecuta en Linux y Mac");
+		}
+		@Test
+		@DisabledOnOs(OS.WINDOWS)
+		@DisplayName("Probando el uso de @DisabledOnOs para deshabilitar esta prueba en Windows")
+		void testUsoDisabledOnOs() {
+		    // Esta prueba se deshabilitará en sistemas operativos Windows
+		    assertFalse(System.getProperty("os.name").toLowerCase().contains("win"), () -> "Esta prueba está deshabilitada en Windows");
+		}
+	}
+	
+	@Nested
+	@DisplayName(">>> Tests relacionados con la versión de Java <<<")
+	class JavaVersionTest {
+		@Test
+		@EnabledOnJre(JRE.JAVA_8)
+		@DisplayName("Probando el uso de @EnabledOnJre para ejecutar esta prueba solo en Java 8")
+		void testUsoEnabledOnJre() {
+		    // Esta prueba solo se ejecutará en Java 8
+		    assertTrue(System.getProperty("java.version").startsWith("1.8"), () -> "Esta prueba solo se ejecuta en Java 8");
+		}
+		@Test
+		@EnabledOnJre(JRE.JAVA_17)
+		@DisplayName("Probando el uso de @EnabledOnJre para ejecutar esta prueba solo en Java 17")
+		void testUsoEnabledOnJreJava21() {
+		    // Esta prueba solo se ejecutará en Java 17
+		    assertTrue(System.getProperty("java.version").startsWith("17"), () -> "Esta prueba solo se ejecuta en Java 17");
+		}
+	} 
+	
+	@Nested
+	@DisplayName(">>> Tests relacionados con las propiedades del sistema <<<")
+	class SystemPropertiesTest {
+		@Test
+		void imprimirVerficarSystemProperties() {
+			// Imprime las propiedades del sistema para verificar el entorno de ejecución
+		    System.out.println(">>> Propiedades del sistema <<<");
+		    System.getProperties().forEach((key, value) -> {
+		        System.out.println(key + ": " + value);
+		    });
+		    String OS = System.getProperty("os.name").toUpperCase();
+		    // Verifica que el sistema operativo sea Windows 11 (esto es solo un ejemplo, ajusta según tu entorno)
+		    assertTrue(OS.equals("WINDOWS 11"), () -> "El sistema operativo debe ser Windows 11");
+		}
+		
+		@Test
+		@EnabledIfSystemProperty(named = "java.version", matches = ".*17.*")
+		@DisplayName("Probando el uso de @EnabledIfSystemProperty para ejecutar esta prueba solo si la versión de Java es 17")
+		void testUsoEnabledIfSystemProperty() {
+		    // Esta prueba solo se ejecutará si la versión de Java es 17
+		    assertTrue(System.getProperty("java.version").startsWith("17"), () -> "Esta prueba solo se ejecuta si la versión de Java es 17");
+		}
+		
+		@Test
+		@DisabledIfSystemProperty(named = "os.arch", matches = ".*32.*")
+		@DisplayName("Probando el uso de @DisabledIfSystemProperty para deshabilitar esta prueba en sistemas con arquitectura de 32 bits")
+		void testUsoDisabledIfSystemProperty() {
+		    // Esta prueba se deshabilitará en sistemas con arquitectura de 32 bits
+		    String arch = System.getProperty("os.arch");
+		    assertFalse(arch.contains("32"), () -> "Esta prueba está deshabilitada en sistemas con arquitectura de 32 bits");
+		}
+		
+		@Test
+		@EnabledIfSystemProperty(named = "os.arch", matches = ".*32.*")
+		@DisplayName("Probando el uso de @EnabledIfSystemProperty para ejecutar esta prueba solo en sistemas con arquitectura de 32 bits")
+		void testUsoEnabledIfSystemPropertyArquitectura32() {
+		    // Esta prueba solo se ejecutará en sistemas con arquitectura de 32 bits
+		    String arch = System.getProperty("os.arch");
+		    assertTrue(arch.contains("32"), () -> "Esta prueba solo se ejecuta en sistemas con arquitectura de 32 bits");
+		}
+	}
+	
+	@Nested
+	@DisplayName(">>> Tests relacionados con las variables de entorno <<<")
+	class EnvironmentVariableTest {
+		@Test
+		@EnabledIfEnvironmentVariable(named = "NUMBER_OF_PROCESSORS", matches = ".*12.*")
+		@DisplayName("Probando el uso de @EnabledEnvironmentVariable para ejecutar esta prueba solo si la variable de entorno NUMBER_OF_PROCESSORS es 12")
+		void testUsoEnabledEnvironmentVariable() {
+		    // Esta prueba solo se ejecutará si la variable de entorno NUMBER_OF_PROCESSORS es 12
+		    String processors = System.getenv("NUMBER_OF_PROCESSORS");
+		    assertTrue(processors.contains("12"), () -> "Esta prueba solo se ejecuta si NUMBER_OF_PROCESSORS es 12");
+		}
+		
+	}
+
+	@Nested
+	@DisplayName(">>> Tests relacionados con assumptions <<<")
+	class CuentaTestAssumptions {
+		@Test
+		@DisplayName("Probando el saldo de la cuenta usando assumptions")
+		void testSaldoCuentaAssumptions() {
+			
+			boolean esDev = CuentaTest.esDev;// Simulamos que estamos en un entorno de desarrollo
+			
+			BigDecimal expected = new BigDecimal(100.123);
+			BigDecimal real = cuenta1.getSaldo();
+			
+			assumeTrue(esDev, () -> "El test se ejecuta solo en entorno de desarrollo"); // Solo se ejecutará si esDev es true
+			
+			// Verifica que el saldo obtenido sea exactamente igual al saldo esperado
+		    assertEquals(expected, real);
+		    
+		    // Verifica que el saldo NO sea negativo (es decir, no menor que 0)
+		    assertFalse(real.doubleValue() < 0);
+		    
+		    // Verifica que el saldo sea mayor que 0 (positivo)
+		    assertTrue(real.doubleValue() > 0);
+		}
+		
+		@Test
+		@DisplayName("Probando el saldo de la cuenta usando assumptions para deshabilitar parte del código")
+		void testSaldoCuentaAssumptionsDeshabilitarParteCodigo() {
+			
+			boolean esDev = CuentaTest.esDev;// Simulamos que estamos en un entorno de desarrollo
+			
+			BigDecimal expected = new BigDecimal(65);
+			BigDecimal real = cuenta1.getSaldo();
+			
+			assumingThat(esDev, () -> {
+				// Verifica que el saldo obtenido sea exactamente igual al saldo esperado
+			    assertEquals(expected, real);
+			});
+			
+			// Verifica que el saldo NO sea negativo (es decir, no menor que 0)
+		    assertFalse(real.doubleValue() < 0);
+		    // Verifica que el saldo sea mayor que 0 (positivo)
+		    assertTrue(real.doubleValue() > 0);
+			
+			
+		}
+	}
 	
 }
