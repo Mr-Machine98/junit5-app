@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.*;
 
 import org.juank.junit5.exceptions.DineroInsuficienteException;
 import org.junit.jupiter.api.AfterAll;
@@ -27,6 +28,8 @@ class CuentaTest {
 	Cuenta cuenta1;
 	
 	Cuenta cuenta2;
+	
+	Boolean esDev = false;
 	
 	@BeforeAll
 	static void init() {
@@ -276,6 +279,52 @@ class CuentaTest {
 	    // Esta prueba solo se ejecutará si la variable de entorno NUMBER_OF_PROCESSORS es 12
 	    String processors = System.getenv("NUMBER_OF_PROCESSORS");
 	    assertTrue(processors.contains("12"), () -> "Esta prueba solo se ejecuta si NUMBER_OF_PROCESSORS es 12");
+	}
+	
+
+	
+	@Test
+	@DisplayName("Probando el saldo de la cuenta usando assumptions")
+	void testSaldoCuentaAssumptions() {
+		
+		boolean esDev = this.esDev;// Simulamos que estamos en un entorno de desarrollo
+		
+		BigDecimal expected = new BigDecimal(100.123);
+		BigDecimal real = cuenta1.getSaldo();
+		
+		assumeTrue(esDev, () -> "El test se ejecuta solo en entorno de desarrollo"); // Solo se ejecutará si esDev es true
+		
+		// Verifica que el saldo obtenido sea exactamente igual al saldo esperado
+	    assertEquals(expected, real);
+	    
+	    // Verifica que el saldo NO sea negativo (es decir, no menor que 0)
+	    assertFalse(real.doubleValue() < 0);
+	    
+	    // Verifica que el saldo sea mayor que 0 (positivo)
+	    assertTrue(real.doubleValue() > 0);
+	}
+	
+	
+	@Test
+	@DisplayName("Probando el saldo de la cuenta usando assumptions para deshabilitar parte del código")
+	void testSaldoCuentaAssumptionsDeshabilitarParteCodigo() {
+		
+		boolean esDev = this.esDev;// Simulamos que estamos en un entorno de desarrollo
+		
+		BigDecimal expected = new BigDecimal(65);
+		BigDecimal real = cuenta1.getSaldo();
+		
+		assumingThat(esDev, () -> {
+			// Verifica que el saldo obtenido sea exactamente igual al saldo esperado
+		    assertEquals(expected, real);
+		});
+		
+		// Verifica que el saldo NO sea negativo (es decir, no menor que 0)
+	    assertFalse(real.doubleValue() < 0);
+	    // Verifica que el saldo sea mayor que 0 (positivo)
+	    assertTrue(real.doubleValue() > 0);
+		
+		
 	}
 	
 	
