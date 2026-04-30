@@ -2,6 +2,8 @@ package org.juank.junit5.models;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.*;
@@ -24,6 +26,11 @@ import org.junit.jupiter.api.condition.EnabledOnJre;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.JRE;
 import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class CuentaTest {
 	
@@ -55,8 +62,80 @@ class CuentaTest {
 		System.out.println(">>> Finalizando los tests <<<");	
 	}
 	
+	@Nested
+	@DisplayName(">>> [@ParameterizedTest] Tests relacionados con el débito de la cuenta <<<")
+	class ParameterizedCuentaTest {
+		@ParameterizedTest(name = "Indice {index} - Probando el débito de la cuenta con monto: {0} - arg: {argumentsWithNames}")
+		@DisplayName("~~~ Probando el débito de la cuenta @ParameterizedTest ~~~")
+		@ValueSource(strings = {"10", "20", "30", "50", "10"})
+		void testDebitoCuentaParameterized(Double monto) {
+			// Verifica que el débito reduzca correctamente el saldo
+		    cuenta1.debito(new BigDecimal(monto));
+
+		    String expected = "90.123";
+		    BigDecimal real = cuenta1.getSaldo();
+
+		    assertNotNull(real); // El saldo no debe ser null después de la operación
+		    assertEquals(expected, real.setScale(3, RoundingMode.HALF_UP).toPlainString()); // El saldo debe ser el esperado luego del débito
+		}
+		
+		@ParameterizedTest(name = "Indice {index} - Probando el débito de la cuenta con monto CSV: {0} - arg: {argumentsWithNames}")
+		@DisplayName("~~~ Probando el débito de la cuenta @ParameterizedTest con CSV ~~~")
+		@CsvSource({"1,10", "2,20", "3,30", "4,50", "5,10"})
+		void testDebitoCuentaParameterizedCSV(String index, Double monto) {
+
+			System.out.println(index + " - Probando el débito de la cuenta con monto CSV: " + monto);
+			// Verifica que el débito reduzca correctamente el saldo
+		    cuenta1.debito(new BigDecimal(monto));
+
+		    String expected = "90.123";
+		    BigDecimal real = cuenta1.getSaldo();
+
+		    assertNotNull(real); // El saldo no debe ser null después de la operación
+		    assertEquals(expected, real.setScale(3, RoundingMode.HALF_UP).toPlainString()); // El saldo debe ser el esperado luego del débito
+		}
+		
+		@ParameterizedTest(name = "Indice {index} - Probando el débito de la cuenta con monto CSV File: {0} - arg: {argumentsWithNames}")
+		@DisplayName("~~~ Probando el débito de la cuenta @ParameterizedTest con CSV File~~~")
+		@CsvFileSource(resources = "/data.csv")
+		void testDebitoCuentaParameterizedCSVFile(Double monto) {
+
+			System.out.println(" - Probando el débito de la cuenta con monto CSV File: " + monto);
+			// Verifica que el débito reduzca correctamente el saldo
+		    cuenta1.debito(new BigDecimal(monto));
+
+		    String expected = "90.123";
+		    BigDecimal real = cuenta1.getSaldo();
+
+		    assertNotNull(real); // El saldo no debe ser null después de la operación
+		    assertEquals(expected, real.setScale(3, RoundingMode.HALF_UP).toPlainString()); // El saldo debe ser el esperado luego del débito
+		}
+		
+		@ParameterizedTest(name = "Indice {index} - Probando el débito de la cuenta con monto RefMethod: {0} - arg: {argumentsWithNames}")
+		@DisplayName("~~~ Probando el débito de la cuenta @ParameterizedTest con RefMethod~~~")
+		@MethodSource("CuentaTest.montoList")
+		void testDebitoCuentaParameterizedRefMethod(Double monto) {
+
+			System.out.println(" - Probando el débito de la cuenta con monto RefMethod: " + monto);
+			// Verifica que el débito reduzca correctamente el saldo
+		    cuenta1.debito(new BigDecimal(monto));
+
+		    String expected = "90.123";
+		    BigDecimal real = cuenta1.getSaldo();
+
+		    assertNotNull(real); // El saldo no debe ser null después de la operación
+		    assertEquals(expected, real.setScale(3, RoundingMode.HALF_UP).toPlainString()); // El saldo debe ser el esperado luego del débito
+		}
+	
+		
+	}
+	
+	static List<Double> montoList() {
+		return Arrays.asList(10.0, 20.0, 30.0, 50.0, 10.0);
+	}
+	
 	@RepeatedTest(value = 5, name = "Repetición {currentRepetition} de {totalRepetitions}")
-	@DisplayName("Probando la repetición de este test 5 veces")
+	@DisplayName(" ~~~ Probando la repetición de este test 5 veces ~~~")
 	void testRepetido() {
 		int numero = (int) (Math.random() * 10) + 1;
 		if (numero <= 6) {
