@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.condition.DisabledOnOs;
@@ -63,6 +64,7 @@ class CuentaTest {
 	}
 	
 	@Nested
+	@Tag("param")
 	@DisplayName(">>> [@ParameterizedTest] Tests relacionados con el débito de la cuenta <<<")
 	class ParameterizedCuentaTest {
 		@ParameterizedTest(name = "Indice {index} - Probando el débito de la cuenta con monto: {0} - arg: {argumentsWithNames}")
@@ -193,6 +195,7 @@ class CuentaTest {
 	
 	
 	@Nested
+	@Tag("cuenta")
 	@DisplayName(">>> Tests relacionados con el estado de la cuenta <<<")
 	class CuentaStatusTest {
 		@Test
