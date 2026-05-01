@@ -2,8 +2,10 @@ package org.juank.junit5.models;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.*;
@@ -19,6 +21,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.TestReporter;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -47,10 +52,12 @@ class CuentaTest {
 	}
 	
 	@BeforeEach
-	void initMetodo() {
+	void initMetodo(TestInfo testInfo, TestReporter testReporter) {
 		System.out.println("Iniciando el método");
 		this.cuenta1 = new Cuenta("Juank", new BigDecimal(100.123));
 		this.cuenta2 = new Cuenta("Andres", new BigDecimal(200.123));
+		System.out.println("Ejecutando: " + testInfo.getDisplayName() + " - Tags: " + testInfo.getTags());
+		
 	}
 	
 	@AfterEach
@@ -446,6 +453,37 @@ class CuentaTest {
 			
 			
 		}
+	}
+	
+	@Nested
+	@Tag("timeout")
+	@DisplayName(">>> Tests relacionados con el tiempo de ejecución <<<")
+	class TimeoutTest {
+		
+		@Test
+		@Timeout(5)
+		@DisplayName("Probando el uso de @Timeout para establecer un tiempo máximo de ejecución para esta prueba")
+		void testTimeOut() throws InterruptedException {
+			TimeUnit.SECONDS.sleep(6); // Simulamos una operación que tarda 5 segundos
+		}
+		
+		@Test
+		@Timeout(value = 500, unit = TimeUnit.MILLISECONDS)
+		@DisplayName("Probando el uso de @Timeout para establecer un tiempo máximo de ejecución en milisegundos")
+		void testTimeOutMilisegundos() throws InterruptedException {
+			TimeUnit.MILLISECONDS.sleep(600); // Simulamos una operación que tarda 600 milisegundos
+		}
+		
+		@Test
+		@DisplayName("Probando el uso de assertTimeout para verificar que un bloque de código se ejecute dentro de un tiempo máximo especificado")
+		void testTimeOutAssertTimeout() {
+			// Verifica que un bloque de código se ejecute dentro de un tiempo máximo especificado
+		    assertTimeout(Duration.ofSeconds(5), () -> {
+		        // Simulamos una operación que tarda 4 segundos
+		        TimeUnit.SECONDS.sleep(4);
+		    });
+		}
+		
 	}
 	
 }
